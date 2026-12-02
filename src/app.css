@@ -173,3 +173,11 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 
 .hover-lift { transition: border-color 0.12s; }
 .hover-lift:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+
+/* Warna sisi balok isometrik untuk ilustrasi 2.5D (mengikuti tema terang/gelap). */
+.iso-art {
+	--iso-top: var(--surface);
+	--iso-left: color-mix(in srgb, var(--border) 55%, var(--surface));
+	--iso-right: var(--border);
+	--iso-line: var(--border);
+}

@@ -171,9 +171,9 @@
 				<a class="brand" href="/">Tryout<span class="accent">CPNS</span></a>
 				<nav class="guest">
 					{#if isLanding}
-						<a class="anchor" href="#fitur">Fitur</a>
+						<a class="anchor" href="#coba">Coba soal</a>
 						<a class="anchor" href="#penilaian">Penilaian</a>
-						<a class="anchor" href="#materi">Materi</a>
+						<a class="anchor" href="#fitur">Fitur</a>
 						<a class="anchor" href="#faq">FAQ</a>
 						<span class="sep"></span>
 					{/if}
