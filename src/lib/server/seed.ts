@@ -1,7 +1,8 @@
-import { db, insertMany } from './db';
+import { db, insertMany, tx } from './db';
 import * as env from '$app/env/private';
 import { hashPassword } from './password';
 import { SEED_QUESTIONS_V2 } from './seed-extra';
+import { NEW_MATERIALS, QUESTIONS_V3, REWRITES } from './seed-materi-v3';
 
 type Seed = {
 	category: 'TWK' | 'TIU' | 'TKP';
@@ -458,4 +459,32 @@ export async function seed() {
 			.run('Administrator', email, hashPassword(password), now, mustChange);
 		if (mustChange) console.warn(`[tryout] Akun admin awal dibuat: ${email}. Sandi bawaan wajib diganti saat pertama masuk.`);
 	}
+
+	// ---------- Versi 3: materi lebih lengkap + materi dan soal baru ----------
+	const sv = Number(((await db.prepare("SELECT value FROM meta WHERE key = 'seed_version'").get()) as { value: string } | undefined)?.value ?? 1);
+	if (sv < 3) await seedV3();
+}
+
+async function seedV3() {
+	const now = Date.now();
+	await tx(async () => {
+		// Perkaya materi lama, hanya bila isinya belum pernah diubah admin.
+		for (const m of SEED_MATERIALS) {
+			const r = REWRITES[m.slug];
+			if (r) await db.prepare('UPDATE materials SET content = ?, summary = ? WHERE slug = ? AND content = ?').run(r.content, r.summary, m.slug, m.content);
+		}
+		// Materi baru (dilewati bila slug sudah ada).
+		for (const m of NEW_MATERIALS) {
+			await db
+				.prepare('INSERT INTO materials (category, topic, slug, title, summary, content, sort) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING')
+				.run(m.category, m.topic, m.slug, m.title, m.summary, m.content, m.sort);
+		}
+		// Soal kuis untuk topik baru (dilewati bila soal yang sama sudah ada).
+		const existing = new Set(((await db.prepare('SELECT body FROM questions').all()) as { body: string }[]).map((r) => r.body));
+		const fresh = QUESTIONS_V3.filter((q) => !existing.has(q.body));
+		if (fresh.length) {
+			await insertMany('questions', ['category', 'topic', 'body', 'options', 'explanation', 'created_at'], fresh.map((q) => [q.category, q.topic, q.body, JSON.stringify(q.options), q.explanation, now]));
+		}
+		await db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', '3')").run();
+	});
 }

@@ -125,6 +125,13 @@ th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 .prose { max-width: 72ch; }
 .prose h2 { margin-top: 1.4em; }
 .prose li { margin: 4px 0; }
+.prose .table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--border); border-radius: 10px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.95em; line-height: 1.5; }
+.prose th { text-align: left; font-size: 0.82em; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); background: var(--surface-2); padding: 9px 12px; }
+.prose td { padding: 9px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+.prose blockquote { margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--primary); border-radius: 0 10px 10px 0; background: var(--primary-soft); }
+.prose blockquote p { margin: 0; }
+.prose blockquote p + p { margin-top: 6px; }
 .page-head { margin-bottom: 20px; }
 .page-head p { margin: 0; }
 

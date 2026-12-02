@@ -71,13 +71,14 @@ async function init() {
 	}
 	if (version >= SCHEMA_VERSION) return;
 	await c.unsafe(SCHEMA);
+	// Data awal (database baru) dan pembaruan konten. Versi skema dicatat setelah berhasil,
+	// sehingga bila gagal di tengah jalan akan dicoba lagi.
+	await seed();
+	await seedFlashcards();
 	await c.unsafe(
 		`INSERT INTO meta (key, value) VALUES ('schema_version', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
 		[String(SCHEMA_VERSION)]
 	);
-	// Data awal hanya bila tabel masih kosong (database baru).
-	await seed();
-	await seedFlashcards();
 }
 
 // ---------- Penerjemah SQL ----------
