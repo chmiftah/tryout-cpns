@@ -30,6 +30,7 @@
 		ulang: 'M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5',
 		flash: 'M4 7h12v13H4zM8 4h12v13',
 		akbar: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2',
+		formasi: 'M3 7h18v13H3zM8 7V4h8v3M3 13h18M11 12h2v2h-2z',
 		kode: 'M15 7a4 4 0 1 1-3.9 4.9L3 20v-3h3v-3h3l2.1-2.1A4 4 0 0 1 15 7zM16 10h.01',
 		laporan: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 18v-6M9 15l3 3 3-3',
 		collapse: 'M15 18l-6-6 6-6',
@@ -47,6 +48,7 @@
 				{ href: '/akbar', label: 'Tryout Akbar', icon: 'akbar' },
 				{ href: '/belajar', label: 'Belajar', icon: 'belajar' },
 				{ href: '/flashcard', label: 'Flashcard', icon: 'flash' },
+				{ href: '/formasi', label: 'Formasi', icon: 'formasi' },
 				{ href: '/langganan', label: data.premium ? 'Premium aktif' : 'Premium', icon: 'premium' }
 			]
 		},
@@ -69,6 +71,7 @@
 							{ href: '/admin/akbar', label: 'Tryout Akbar', icon: 'akbar' },
 							{ href: '/admin/materi', label: 'Materi', icon: 'materi' },
 							{ href: '/admin/flashcard', label: 'Flashcard', icon: 'flash' },
+							{ href: '/admin/formasi', label: 'Formasi', icon: 'formasi' },
 							{ href: '/admin/users', label: 'Pengguna', icon: 'pengguna' },
 							{ href: '/admin/kode', label: 'Kode Premium', icon: 'kode' },
 							{ href: '/admin/laporan', label: 'Laporan', icon: 'laporan' }
