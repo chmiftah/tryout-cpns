@@ -81,7 +81,7 @@
 	<form class="panel pad" method="POST" action="?/settings" use:enhance={() => async ({ update }) => update({ reset: false })}>
 		<h2>Info pembelian</h2>
 		<p class="small muted">Ditampilkan ke peserta di halaman Premium, di samping kolom kode. Tombol "Beli lewat WhatsApp" memakai nomor bantuan di <a href="/admin">Ringkasan</a>.</p>
-		<label>Harga (Rp) <input name="price" inputmode="numeric" value={data.price} placeholder="99000" /></label>
+		<label>Harga (Rp) <input name="price" inputmode="numeric" value={data.price} placeholder="29000" /></label>
 		<label>Cara membeli <textarea name="note" rows="3" maxlength="400" placeholder="mis. Transfer ke BCA 123456 a.n. ..., lalu kirim bukti ke WhatsApp admin. Kode dikirim maksimal 1×24 jam.">{data.note}</textarea></label>
 		<button class="btn secondary">Simpan info</button>
 	</form>
