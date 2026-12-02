@@ -1,0 +1,12 @@
+# Simpan di /etc/caddy/Caddyfile. Ganti domain di bawah.
+# Caddy otomatis mengurus sertifikat HTTPS (Let's Encrypt).
+tryoutcpns.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+# Opsional: arahkan www ke domain utama.
+www.tryoutcpns.example.com {
+	redir https://tryoutcpns.example.com{uri} permanent
+}

@@ -1,0 +1,4 @@
+# (Untuk VPS) Backup database Postgres ke file JSON setiap hari pukul 02.30 dan 14.30 WIB.
+# Pasang dengan: sudo crontab -u tryout deploy/backup.cron
+CRON_TZ=Asia/Jakarta
+30 2,14 * * * cd /opt/tryout-cpns && /usr/bin/node --env-file=.env scripts/backup-postgres.ts >> /var/lib/tryout-cpns/backup.log 2>&1

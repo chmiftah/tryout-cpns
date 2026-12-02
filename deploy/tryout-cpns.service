@@ -1,0 +1,23 @@
+# Simpan di /etc/systemd/system/tryout-cpns.service
+[Unit]
+Description=TryoutCPNS
+After=network.target
+
+[Service]
+Type=simple
+User=tryout
+WorkingDirectory=/opt/tryout-cpns
+EnvironmentFile=/opt/tryout-cpns/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node build
+Restart=always
+RestartSec=3
+# Keamanan: proses hanya boleh menulis ke folder data.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/tryout-cpns
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
