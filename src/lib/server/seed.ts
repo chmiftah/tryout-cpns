@@ -2,7 +2,11 @@ import { db, insertMany, tx } from './db';
 import * as env from '$app/env/private';
 import { hashPassword } from './password';
 import { SEED_QUESTIONS_V2 } from './seed-extra';
-import { NEW_MATERIALS, QUESTIONS_V3, REWRITES } from './seed-materi-v3';
+import { NEW_MATERIALS, QUESTIONS_V3, REWRITES, type MaterialSeed } from './seed-materi-v3';
+import { MATERIALS_V4, QUESTIONS_V4, type SeedQuestion } from './seed-materi-v4';
+import { MATERIALS_V5, QUESTIONS_V5 } from './seed-materi-v5';
+import { MATERIALS_V6, QUESTIONS_V6 } from './seed-materi-v6';
+import { MATERIALS_V7, QUESTIONS_V7, REPLACE_V7 } from './seed-materi-v7';
 
 type Seed = {
 	category: 'TWK' | 'TIU' | 'TKP';
@@ -463,6 +467,16 @@ export async function seed() {
 	// ---------- Versi 3: materi lebih lengkap + materi dan soal baru ----------
 	const sv = Number(((await db.prepare("SELECT value FROM meta WHERE key = 'seed_version'").get()) as { value: string } | undefined)?.value ?? 1);
 	if (sv < 3) await seedV3();
+	if (sv < 4) await seedContent(4, MATERIALS_V4, QUESTIONS_V4);
+	if (sv < 5) await seedContent(5, MATERIALS_V5, QUESTIONS_V5);
+	if (sv < 6) await seedContent(6, MATERIALS_V6, QUESTIONS_V6);
+	if (sv < 7) {
+		// Ganti soal yang isinya kembar dengan soal lama.
+		for (const { oldBody, question: q } of REPLACE_V7) {
+			await db.prepare('UPDATE questions SET body = ?, options = ?, explanation = ? WHERE body = ?').run(q.body, JSON.stringify(q.options), q.explanation, oldBody);
+		}
+		await seedContent(7, MATERIALS_V7, QUESTIONS_V7);
+	}
 }
 
 async function seedV3() {
@@ -486,5 +500,23 @@ async function seedV3() {
 			await insertMany('questions', ['category', 'topic', 'body', 'options', 'explanation', 'created_at'], fresh.map((q) => [q.category, q.topic, q.body, JSON.stringify(q.options), q.explanation, now]));
 		}
 		await db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', '3')").run();
+	});
+}
+
+/** Materi baru beserta soal kuisnya (versi 4 dan seterusnya). Materi dan soal yang sudah ada dilewati. */
+async function seedContent(version: number, materials: MaterialSeed[], questions: SeedQuestion[]) {
+	const now = Date.now();
+	await tx(async () => {
+		for (const m of materials) {
+			await db
+				.prepare('INSERT INTO materials (category, topic, slug, title, summary, content, sort) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING')
+				.run(m.category, m.topic, m.slug, m.title, m.summary, m.content, m.sort);
+		}
+		const existing = new Set(((await db.prepare('SELECT body FROM questions').all()) as { body: string }[]).map((r) => r.body));
+		const fresh = questions.filter((q) => !existing.has(q.body));
+		if (fresh.length) {
+			await insertMany('questions', ['category', 'topic', 'body', 'options', 'explanation', 'created_at'], fresh.map((q) => [q.category, q.topic, q.body, JSON.stringify(q.options), q.explanation, now]));
+		}
+		await db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', ?)").run(String(version));
 	});
 }

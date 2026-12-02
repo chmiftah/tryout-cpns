@@ -4,7 +4,7 @@
  *
  * Waktu disimpan sebagai BIGINT milidetik (Date.now()), flag sebagai INTEGER 0/1.
  */
-export const SCHEMA_VERSION = 3; // 2: materi versi 3; 3: tabel formasi
+export const SCHEMA_VERSION = 7; // 2: materi versi 3; 3: tabel formasi; 4–7: materi versi 4–7
 
 /**
  * Semua tabel aplikasi disimpan di schema Postgres tersendiri (bawaan: "tryout"), sehingga
