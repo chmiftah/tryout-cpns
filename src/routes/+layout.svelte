@@ -177,12 +177,13 @@
 						<a class="anchor" href="#coba">Coba soal</a>
 						<a class="anchor" href="#penilaian">Penilaian</a>
 						<a class="anchor" href="#fitur">Fitur</a>
+						<a class="anchor" href="#harga">Harga</a>
 						<a class="anchor" href="#faq">FAQ</a>
 						<span class="sep"></span>
 					{/if}
 					<ThemeToggle />
 					<a href="/login">Masuk</a>
-					<a class="btn sm" href="/register">Daftar</a>
+					<a class="btn sm" href="/register">{isLanding ? 'Coba gratis' : 'Daftar'}</a>
 				</nav>
 			</div>
 		</header>

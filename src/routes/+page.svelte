@@ -24,6 +24,24 @@
 		}, 3200);
 		return () => clearInterval(t);
 	});
+	// Bar ajakan di layar kecil: tampil setelah hero lewat, sembunyi lagi di bagian ajakan akhir.
+	let showSticky = $state(false);
+	onMount(() => {
+		const hero = document.querySelector('.hero');
+		const final = document.querySelector('.final-wrap');
+		if (!hero || !final) return;
+		let pastHero = false, atFinal = false;
+		const io = new IntersectionObserver((entries) => {
+			for (const e of entries) {
+				if (e.target === hero) pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
+				if (e.target === final) atFinal = e.isIntersecting;
+			}
+			showSticky = pastHero && !atFinal;
+		});
+		io.observe(hero);
+		io.observe(final);
+		return () => io.disconnect();
+	});
 	const pick = (i: number) => {
 		touched = true;
 		selected = i;
@@ -123,6 +141,11 @@
 				<a class="btn lg" href="/register">Mulai latihan gratis</a>
 				<a class="btn lg secondary" href="#coba">Coba 1 soal dulu</a>
 			</div>
+			<ul class="assure">
+				<li>Gratis, tanpa kartu kredit</li>
+				<li>Daftar cukup dengan email</li>
+				<li>Langsung bisa latihan</li>
+			</ul>
 			<dl class="facts">
 				<div><dt>Soal di bank soal</dt><dd>{fmt(data.stats.questions)}</dd></div>
 				<div><dt>Materi belajar</dt><dd>{fmt(data.stats.materials)}</dd></div>
@@ -323,6 +346,51 @@
 	</section>
 {/if}
 
+<!-- ======= Gratis & Premium ======= -->
+<section id="harga" class="wrap section">
+	<div class="sec-head center">
+		<span class="eyebrow">Coba gratis</span>
+		<h2>Mulai gratis, upgrade kalau sudah yakin</h2>
+		<p class="muted">Akun gratis sudah cukup untuk merasakan simulasi SKD lengkap dengan pembahasannya. Premium membuka seluruh paket dan fitur latihan tambahan.</p>
+	</div>
+	<div class="plans">
+		<div class="plan free">
+			<div class="plan-top">
+				<h3>Gratis</h3>
+				<div class="price"><b>Rp0</b><span>selamanya</span></div>
+				<p>Untuk mencoba dan mengukur kemampuan awal.</p>
+			</div>
+			<ul class="ticks">
+				<li>{data.packages.free ? `${data.packages.free} paket latihan gratis` : 'Paket latihan gratis'} format CAT BKN</li>
+				<li>Pembahasan setiap soal dan analisis pengerjaan</li>
+				<li>{data.stats.materials} materi belajar dengan kuis</li>
+				<li>Flashcard dek gratis</li>
+				<li>Peringkat dan tryout akbar gratis</li>
+			</ul>
+			<a class="btn lg plan-btn" href="/register">Daftar gratis sekarang</a>
+			<span class="plan-note">Tanpa kartu kredit. Tidak ada tagihan otomatis.</span>
+		</div>
+		<div class="plan pro">
+			<div class="plan-top">
+				<h3>Premium <span class="pill">Sekali bayar</span></h3>
+				<div class="price">
+					{#if data.price}<b>{'Rp' + fmt(data.price)}</b><span>berlaku selamanya</span>{:else}<b>Sekali bayar</b><span>berlaku selamanya</span>{/if}
+				</div>
+				<p>Untuk latihan intensif sampai hari ujian.</p>
+			</div>
+			<ul class="ticks">
+				<li>Semua yang ada di paket Gratis</li>
+				<li>{data.packages.paid ? `${data.packages.paid} paket tryout Premium` : 'Semua paket tryout Premium'}</li>
+				<li>Latih ulang soal yang pernah salah</li>
+				<li>Semua dek flashcard</li>
+				<li>Tryout akbar Premium</li>
+			</ul>
+			<a class="btn lg secondary plan-btn" href="/register">Daftar dulu, upgrade kapan saja</a>
+			<span class="plan-note">Premium dibuka dengan kode setelah kamu punya akun.</span>
+		</div>
+	</div>
+</section>
+
 <!-- ======= FAQ ======= -->
 <section id="faq" class="wrap section faq-grid">
 	<div class="faq-side">
@@ -354,6 +422,15 @@
 		<div class="cta-art"><SectionArt kind="cta" /></div>
 	</div>
 </section>
+
+<!-- Ajakan menempel di layar kecil, muncul setelah melewati hero -->
+<div class="sticky-cta" class:show={showSticky} aria-hidden={!showSticky}>
+	<div>
+		<strong>Coba gratis</strong>
+		<span>Tanpa kartu kredit</span>
+	</div>
+	<a class="btn" href="/register" tabindex={showSticky ? 0 : -1}>Daftar gratis</a>
+</div>
 
 <footer class="wrap foot">
 	<span><b>TryoutCPNS</b> &middot; platform latihan mandiri, tidak berafiliasi dengan BKN atau KemenPAN-RB.</span>
@@ -501,6 +578,48 @@
 	.mat li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.88rem; font-weight: 500; }
 	.mat .no { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
 
+	/* ---------- Hero: jaminan ---------- */
+	.assure { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 16px 0 0; font-size: 0.88rem; color: var(--muted); }
+	.assure li { display: inline-flex; align-items: center; gap: 6px; }
+	.assure li::before, .ticks li::before {
+		content: ''; flex: none; width: 16px; height: 16px; border-radius: 50%;
+		background: var(--success-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='%2316a34a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
+	}
+
+	/* ---------- Gratis & Premium ---------- */
+	.sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+	.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 880px; margin: 0 auto; }
+	.plan { display: flex; flex-direction: column; padding: 28px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); }
+	.plan.free { border: 2px solid var(--primary); box-shadow: 0 12px 30px -18px color-mix(in srgb, var(--primary) 60%, transparent); }
+	.plan-top h3 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin: 0 0 10px; }
+	.price { display: flex; align-items: baseline; gap: 8px; }
+	.price b { font-size: 2.2rem; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+	.price span { color: var(--muted); font-weight: 600; font-size: 0.92rem; }
+	.plan-top p { margin: 6px 0 0; color: var(--muted); font-size: 0.93rem; }
+	.ticks { list-style: none; padding: 18px 0 0; margin: 18px 0 22px; border-top: 1px solid var(--border); display: grid; gap: 10px; font-size: 0.94rem; }
+	.ticks li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+	.ticks li::before { margin-top: 2px; }
+	.plan-btn { margin-top: auto; width: 100%; }
+	.plan-note { margin-top: 10px; text-align: center; font-size: 0.82rem; color: var(--muted); }
+
+	/* ---------- Ajakan menempel (layar kecil) ---------- */
+	.sticky-cta { display: none; }
+	@media (max-width: 760px) {
+		.sticky-cta {
+			position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40;
+			display: flex; align-items: center; justify-content: space-between; gap: 12px;
+			padding: 10px 10px 10px 16px; border-radius: 14px; border: 1px solid var(--border);
+			background: var(--surface); box-shadow: 0 10px 30px -10px rgb(17 24 39 / 0.35);
+			transform: translateY(140%); transition: transform 0.25s ease; pointer-events: none;
+		}
+		.sticky-cta.show { transform: none; pointer-events: auto; }
+		.sticky-cta div { display: flex; flex-direction: column; line-height: 1.25; }
+		.sticky-cta strong { font-size: 0.95rem; }
+		.sticky-cta span { font-size: 0.8rem; color: var(--muted); }
+		.foot { padding-bottom: 96px; }
+	}
+	@media (prefers-reduced-motion: reduce) { .sticky-cta { transition: none; } }
+
 	/* ---------- FAQ ---------- */
 	.faq-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; align-items: start; }
 	.faq-art { max-width: 340px; margin-top: 8px; }
@@ -563,6 +682,8 @@
 		.feature .art { height: 140px; }
 		.cta-art { max-width: 260px; }
 		.features { grid-template-columns: 1fr; }
+		.plans { grid-template-columns: 1fr; }
+		.plan { padding: 22px; }
 		.final { padding: 26px 22px; }
 		.btn-on { width: 100%; text-align: center; }
 	}
