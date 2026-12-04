@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { plainPreview } from '#lib/rich.ts';
 	import { CATEGORY_INFO } from '#lib/categories.ts';
 	import type { PageProps } from './$types';
 
@@ -108,7 +109,7 @@
 				<tr>
 					<td class="q">
 						<span class="small muted">#{s.id} &middot; <span class="badge {s.category}">{s.category}</span> {s.topic}</span>
-						<span class="body">{s.body}</span>
+						<span class="body">{plainPreview(s.body)}</span>
 					</td>
 					<td class="num">{s.shown}×{#if s.blank}<span class="small muted block">{s.blank} kosong</span>{/if}</td>
 					<td class="w-bar">

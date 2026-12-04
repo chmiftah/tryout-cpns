@@ -31,6 +31,7 @@
 		flash: 'M4 7h12v13H4zM8 4h12v13',
 		akbar: 'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2',
 		formasi: 'M3 7h18v13H3zM8 7V4h8v3M3 13h18M11 12h2v2h-2z',
+		panduan: 'M4 4h11l5 5v11H4zM15 4v5h5M8 13h8M8 17h5',
 		kode: 'M15 7a4 4 0 1 1-3.9 4.9L3 20v-3h3v-3h3l2.1-2.1A4 4 0 0 1 15 7zM16 10h.01',
 		laporan: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 18v-6M9 15l3 3 3-3',
 		collapse: 'M15 18l-6-6 6-6',
@@ -70,6 +71,7 @@
 							{ href: '/admin/paket', label: 'Paket Tryout', icon: 'paket' },
 							{ href: '/admin/akbar', label: 'Tryout Akbar', icon: 'akbar' },
 							{ href: '/admin/materi', label: 'Materi', icon: 'materi' },
+							{ href: '/admin/artikel', label: 'Panduan', icon: 'panduan' },
 							{ href: '/admin/flashcard', label: 'Flashcard', icon: 'flash' },
 							{ href: '/admin/formasi', label: 'Formasi', icon: 'formasi' },
 							{ href: '/admin/users', label: 'Pengguna', icon: 'pengguna' },
@@ -82,6 +84,13 @@
 	]);
 
 	const isLanding = $derived(page.url.pathname === '/');
+	// Halaman publik untuk tamu (juga muncul di menu HP).
+	const PUBLIC_LINKS = [
+		{ href: '/formasi', label: 'Formasi' },
+		{ href: '/materi', label: 'Materi' },
+		{ href: '/soal', label: 'Contoh soal' },
+		{ href: '/panduan', label: 'Panduan' }
+	];
 	// Halaman masuk/daftar punya tata letak layar penuh sendiri (AuthShell).
 	const isAuth = $derived(['/login', '/register', '/lupa-sandi'].includes(page.url.pathname));
 	const inExam = $derived(/^\/tryout\/\d+/.test(page.url.pathname));
@@ -91,6 +100,7 @@
 
 	let mini = $state(false); // sidebar diperkecil (desktop)
 	let drawerOpen = $state(false); // sidebar terbuka (HP)
+	let mnav = $state<HTMLDetailsElement>(); // menu tamu di HP
 
 	onMount(() => {
 		try {
@@ -107,6 +117,7 @@
 	$effect(() => {
 		page.url.pathname;
 		drawerOpen = false;
+		if (mnav) mnav.open = false;
 	});
 </script>
 
@@ -175,12 +186,19 @@
 				<nav class="guest">
 					{#if isLanding}
 						<a class="anchor" href="#coba">Coba soal</a>
-						<a class="anchor" href="#penilaian">Penilaian</a>
-						<a class="anchor" href="#fitur">Fitur</a>
 						<a class="anchor" href="#harga">Harga</a>
 						<a class="anchor" href="#faq">FAQ</a>
-						<span class="sep"></span>
 					{/if}
+					{#each PUBLIC_LINKS as l (l.href)}
+						<a class="anchor" href={l.href} class:on={page.url.pathname.startsWith(l.href)}>{l.label}</a>
+					{/each}
+					<span class="sep"></span>
+					<details class="mnav" bind:this={mnav}>
+						<summary aria-label="Buka menu">Menu</summary>
+						<div class="mnav-list">
+							{#each PUBLIC_LINKS as l (l.href)}<a href={l.href}>{l.label}</a>{/each}
+						</div>
+					</details>
 					<ThemeToggle />
 					<a href="/login">Masuk</a>
 					<a class="btn sm" href="/register">{isLanding ? 'Coba gratis' : 'Daftar'}</a>
@@ -205,7 +223,20 @@
 	.guest a:not(.btn):hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
 	.sep { width: 1px; height: 20px; background: var(--border); margin: 0 6px; }
 	.topbar { backdrop-filter: saturate(1.4) blur(8px); background: color-mix(in srgb, var(--surface) 88%, transparent); }
-	@media (max-width: 760px) { .anchor, .sep { display: none; } }
+	.guest a.on { color: var(--primary); }
+	.mnav { display: none; position: relative; }
+	.mnav summary { list-style: none; cursor: pointer; font-weight: 600; color: var(--muted); padding: 6px 10px; border-radius: 8px; }
+	.mnav summary::-webkit-details-marker { display: none; }
+	.mnav[open] summary { background: var(--surface-2); color: var(--text); }
+	.mnav-list {
+		position: absolute; right: 0; top: calc(100% + 8px); min-width: 180px; display: grid; padding: 6px;
+		background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
+	}
+	.mnav-list a { padding: 10px 12px !important; }
+	@media (max-width: 760px) {
+		.anchor, .sep { display: none; }
+		.mnav { display: block; }
+	}
 
 	/* ---------- Sidebar ---------- */
 	.shell { --side-w: 256px; display: grid; grid-template-columns: var(--side-w) 1fr; min-height: 100vh; transition: grid-template-columns 0.18s ease; }

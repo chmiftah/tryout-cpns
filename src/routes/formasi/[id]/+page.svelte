@@ -1,10 +1,14 @@
 <script lang="ts">
 	import { fmtDay, fmtRp } from '#lib/format.ts';
-	import { SSCASN_FORMASI_URL } from '#lib/formasi-populer.ts';
+	import { SSCASN_FORMASI_URL, namaSeleksi, rapikan as R } from '#lib/formasi-populer.ts';
+	import Seo from '#lib/components/Seo.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const f = $derived(data.formasi);
+	const raw = $derived(data.formasi);
+	// Data BKN umumnya huruf besar semua; dirapikan untuk tampilan.
+	const f = $derived({ ...raw, jabatan: R(raw.jabatan), instansi: R(raw.instansi), lokasi: R(raw.lokasi), pendidikan: R(raw.pendidikan) });
+	const seleksi = $derived(namaSeleksi(raw.seleksi, raw.tahun));
 	const gaji = $derived(
 		f.gaji_min && f.gaji_max ? `${fmtRp(f.gaji_min)} – ${fmtRp(f.gaji_max)}` : f.gaji_min ? `mulai ${fmtRp(f.gaji_min)}` : f.gaji_max ? `hingga ${fmtRp(f.gaji_max)}` : null
 	);
@@ -14,13 +18,22 @@
 	const pendidikan = $derived(f.pendidikan.split(/\s*;\s*/).filter(Boolean));
 </script>
 
-<svelte:head><title>{f.jabatan} · Formasi</title></svelte:head>
+<Seo
+	title={`Formasi ${f.jabatan}, ${f.instansi} (${seleksi}) | TryoutCPNS`}
+	description={[`Formasi ${f.jabatan} di ${f.instansi}${f.lokasi ? `, ${f.lokasi}` : ''}.`, f.kebutuhan !== null ? `Kebutuhan ${f.kebutuhan} orang.` : '', pendidikan.length ? `Pendidikan: ${pendidikan.slice(0, 3).join(', ')}${pendidikan.length > 3 ? ', dan lainnya' : ''}.` : '', 'Lihat syarat dan siapkan SKD-mu.'].filter(Boolean).join(' ')}
+	url={`${data.origin}/formasi/${f.id}`}
+	type="article"
+	jsonLd={[{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: 'Formasi CPNS', item: `${data.origin}/formasi` },
+		{ '@type': 'ListItem', position: 2, name: f.jabatan, item: `${data.origin}/formasi/${f.id}` }
+	] }]}
+/>
 
 <a href="/formasi" class="small back">← Cari formasi</a>
 
 <header class="head">
 	<div class="tags">
-		<span class="pill">{f.seleksi || 'Seleksi'} {f.tahun}</span>
+		<span class="pill">{seleksi}</span>
 		{#if f.jenis}<span class="pill" class:warn={f.jenis !== 'UMUM'}>{f.jenis}</span>{/if}
 	</div>
 	<h1>{f.jabatan}</h1>
@@ -49,7 +62,7 @@
 		<div class="panel cta">
 			<strong>Mau lolos formasi ini?</strong>
 			<p class="small muted">Semua formasi melewati SKD yang sama: TWK, TIU, dan TKP. Latih nilaimu sampai aman di atas ambang batas.</p>
-			<a class="btn" href="/tryout">Mulai latihan SKD</a>
+			<a class="btn" href={data.loggedIn ? '/tryout' : '/register'}>{data.loggedIn ? 'Mulai latihan SKD' : 'Daftar gratis & latihan SKD'}</a>
 		</div>
 		<div class="panel src small">
 			<div><span class="muted">Sumber:</span> {f.sumber || 'Pengumuman resmi'}{f.tanggal_sumber ? `, per ${fmtDay(f.tanggal_sumber)}` : ''}</div>

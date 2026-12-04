@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import ImageInsert from '#lib/components/ImageInsert.svelte';
+	import RichText from '#lib/components/RichText.svelte';
+	import { IMG_TOKEN, imageToken } from '#lib/rich.ts';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 
@@ -8,6 +11,26 @@
 	// svelte-ignore state_referenced_locally
 	let category = $state(data.question?.category ?? 'TWK');
 	const keyIdx = $derived(q && q.category !== 'TKP' ? q.options.findIndex((o) => o.score === 5) : 0);
+
+	// Isi kolom disimpan di state agar gambar bisa disisipkan dan dipratinjau.
+	// svelte-ignore state_referenced_locally
+	let body = $state(data.question?.body ?? '');
+	// svelte-ignore state_referenced_locally
+	let opts = $state<string[]>([0, 1, 2, 3, 4].map((i) => data.question?.options[i]?.text ?? ''));
+	// svelte-ignore state_referenced_locally
+	let explanation = $state(data.question?.explanation ?? '');
+	const hasImg = (s: string) => new RegExp(IMG_TOKEN.source).test(s);
+
+	/** Sisipkan penanda gambar di posisi kursor (atau di akhir teks). */
+	function insert(el: HTMLInputElement | HTMLTextAreaElement | null, value: string, id: number, own = false) {
+		const token = imageToken(id);
+		if (own) return token;
+		const at = el && document.activeElement === el ? (el.selectionStart ?? value.length) : value.length;
+		const sep = (s: string) => (s && !s.endsWith('\n') ? '\n' : '');
+		return value.slice(0, at) + sep(value.slice(0, at)) + token + (value.slice(at) ? '\n' : '') + value.slice(at);
+	}
+	let bodyEl = $state<HTMLTextAreaElement | null>(null);
+	let explEl = $state<HTMLTextAreaElement | null>(null);
 </script>
 
 <svelte:head><title>{q ? `Edit soal #${q.id}` : 'Tambah soal'} · Admin</title></svelte:head>
@@ -66,8 +89,9 @@
 	</div>
 
 	<div>
-		<label for="body">Teks soal</label>
-		<textarea id="body" name="body" rows="4" required>{q?.body ?? ''}</textarea>
+		<div class="fieldhead"><label for="body">Teks soal</label><ImageInsert onuploaded={(id) => (body = insert(bodyEl, body, id))} /></div>
+		<textarea id="body" name="body" rows="4" required bind:value={body} bind:this={bodyEl}></textarea>
+		{#if hasImg(body)}<div class="preview"><span class="small muted">Pratinjau</span><RichText text={body} /></div>{/if}
 	</div>
 
 	<div>
@@ -80,15 +104,18 @@
 					{:else}
 						<label class="radio"><input type="radio" name="key" value={L} checked={i === keyIdx} required /> {L}</label>
 					{/if}
-					<input name="opt{i}" required placeholder="Opsi {L}" value={q?.options[i]?.text ?? ''} />
+					<input name="opt{i}" required placeholder="Opsi {L}" bind:value={opts[i]} />
+					<ImageInsert onuploaded={(id) => (opts[i] = opts[i].trim() ? `${opts[i].trim()} ${imageToken(id)}` : imageToken(id))} />
 				</div>
+				{#if hasImg(opts[i])}<div class="preview opt-prev"><RichText text={opts[i]} compact /></div>{/if}
 			{/each}
 		</div>
 	</div>
 
 	<div>
-		<label for="explanation">Pembahasan</label>
-		<textarea id="explanation" name="explanation" rows="3">{q?.explanation ?? ''}</textarea>
+		<div class="fieldhead"><label for="explanation">Pembahasan</label><ImageInsert onuploaded={(id) => (explanation = insert(explEl, explanation, id))} /></div>
+		<textarea id="explanation" name="explanation" rows="3" bind:value={explanation} bind:this={explEl}></textarea>
+		{#if hasImg(explanation)}<div class="preview"><span class="small muted">Pratinjau</span><RichText text={explanation} /></div>{/if}
 	</div>
 
 	<div class="row">
@@ -116,4 +143,9 @@
 	.radio { display: flex; align-items: center; gap: 6px; margin: 0; width: 56px; flex: none; }
 	.radio input { width: auto; }
 	.score { width: 70px; flex: none; }
+	.fieldhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+	.fieldhead label { margin: 0; }
+	.preview { margin-top: 8px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface-2); }
+	.preview > span { display: block; margin-bottom: 6px; }
+	.opt-prev { margin: -2px 0 4px 66px; padding: 6px 10px; }
 </style>

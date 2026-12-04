@@ -6,6 +6,7 @@
 	import ScoreArt from '#lib/components/landing/ScoreArt.svelte';
 	import FeatureArt from '#lib/components/landing/FeatureArt.svelte';
 	import SectionArt from '#lib/components/landing/SectionArt.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
@@ -119,13 +120,12 @@
 	const groupName = { TWK: 'Wawasan Kebangsaan', TIU: 'Kemampuan Umum', TKP: 'Sikap Kerja' } as const;
 </script>
 
-<svelte:head>
-	<title>TryoutCPNS — Latihan SKD CPNS</title>
-	<meta
-		name="description"
-		content="Latihan SKD CPNS dengan format CAT BKN: simulasi 110 soal 100 menit, penilaian sesuai ambang batas, pembahasan, analisis, flashcard, dan materi."
-	/>
-</svelte:head>
+<Seo
+	title="TryoutCPNS — Latihan SKD CPNS"
+	description="Latihan SKD CPNS dengan format CAT BKN: simulasi 110 soal 100 menit, penilaian sesuai ambang batas, pembahasan, analisis, flashcard, dan materi."
+	url={`${data.origin}/`}
+	jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'TryoutCPNS', url: `${data.origin}/`, inLanguage: 'id' }]}
+/>
 
 <!-- ======= Hero ======= -->
 <section class="hero">
@@ -324,6 +324,7 @@
 					<span class="eyebrow">Materi belajar</span>
 					<h2>{data.materials.length} materi, masing-masing dengan kuis</h2>
 					<p class="muted">Ringkasan per topik yang bisa dibaca dalam beberapa menit, lalu langsung diuji dengan kuis 5 soal. Pasal dan istilah penting juga tersedia sebagai flashcard.</p>
+					<a class="btn secondary mat-all" href="/materi">Baca materinya gratis →</a>
 				</div>
 				<div class="head-art"><SectionArt kind="materi" /></div>
 			</div>
@@ -336,7 +337,7 @@
 								<span class="small muted">{g.list.length} materi</span>
 							</div>
 							<ol>
-								{#each g.list as m, i (m.title)}<li><span class="no">{i + 1}</span>{m.title}</li>{/each}
+								{#each g.list as m, i (m.title)}<li><a href="/materi/{m.slug}"><span class="no">{i + 1}</span>{m.title}</a></li>{/each}
 							</ol>
 						</div>
 					{/if}
@@ -434,7 +435,7 @@
 
 <footer class="wrap foot">
 	<span><b>TryoutCPNS</b> &middot; platform latihan mandiri, tidak berafiliasi dengan BKN atau KemenPAN-RB.</span>
-	<nav><a href="/login">Masuk</a><a href="/register">Daftar</a></nav>
+	<nav><a href="/materi">Materi SKD</a><a href="/soal">Contoh soal</a><a href="/panduan">Panduan</a><a href="/login">Masuk</a><a href="/register">Daftar</a></nav>
 </footer>
 
 <style>
@@ -576,6 +577,9 @@
 	.mat h3 { font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
 	.mat ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 	.mat li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.88rem; font-weight: 500; }
+	.mat li a { display: inline-flex; align-items: center; gap: 7px; color: inherit; text-decoration: none !important; }
+	.mat li:has(a:hover) { border-color: var(--c); }
+	.mat-all { margin-top: 16px; }
 	.mat .no { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
 
 	/* ---------- Hero: jaminan ---------- */

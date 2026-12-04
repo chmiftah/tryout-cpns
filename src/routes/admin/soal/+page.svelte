@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { plainPreview } from '#lib/rich.ts';
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
@@ -18,7 +19,8 @@
 <div class="row between page-head">
 	<h1>Bank soal <span class="muted small">({data.total})</span></h1>
 	<div class="row">
-		<a class="btn secondary" href="/admin/soal/import">Import CSV</a>
+		<a class="btn secondary" href="/admin/soal/import">Import Excel/CSV</a>
+		<a class="btn secondary" href="/admin/soal/figural">Buat soal figural</a>
 		<a class="btn" href="/admin/soal/baru">+ Tambah soal</a>
 	</div>
 </div>
@@ -47,7 +49,7 @@
 					<td>#{r.id}</td>
 					<td><span class="badge {r.category}">{r.category}</span></td>
 					<td class="small">{r.topic || '—'}</td>
-					<td><span class="body">{r.body}</span>{#if r.exclusive || r.in_packages}<span class="small muted tags">{r.exclusive ? 'Khusus paket' : ''}{r.exclusive && r.in_packages ? ' · ' : ''}{r.in_packages ? `dipakai di ${r.in_packages} paket` : ''}</span>{/if}</td>
+					<td><span class="body">{plainPreview(r.body)}</span>{#if r.exclusive || r.in_packages}<span class="small muted tags">{r.exclusive ? 'Khusus paket' : ''}{r.exclusive && r.in_packages ? ' · ' : ''}{r.in_packages ? `dipakai di ${r.in_packages} paket` : ''}</span>{/if}</td>
 					<td class="actions">
 						<a class="btn sm secondary" href="/admin/soal/{r.id}">Edit</a>
 						<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm(`Hapus soal #${r.id}?`)) cancel(); }}>

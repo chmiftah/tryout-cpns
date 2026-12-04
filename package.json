@@ -17,7 +17,8 @@
 		"start": "node --env-file-if-exists=.env build",
 		"backup": "node --env-file=.env scripts/backup-postgres.ts",
 		"db:pindah": "node --env-file=.env scripts/pindah-ke-postgres.ts",
-		"db:pulihkan": "node --env-file=.env scripts/pulihkan-backup.ts"
+		"db:pulihkan": "node --env-file=.env scripts/pulihkan-backup.ts",
+		"formasi:impor": "node --env-file=.env scripts/impor-formasi-json.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^8.0.1",

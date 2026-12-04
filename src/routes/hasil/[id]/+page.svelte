@@ -1,4 +1,6 @@
 <script lang="ts">
+	import RichText from '#lib/components/RichText.svelte';
+	import { imageOnly } from '#lib/rich.ts';
 	import { fmtDate, fmtDuration } from '#lib/format.ts';
 	import { CATEGORY_INFO } from '#lib/categories.ts';
 	import type { PageProps } from './$types';
@@ -171,19 +173,19 @@
 					{it.status === 'kosong' ? 'Tidak dijawab' : it.category === 'TKP' ? `Skor ${it.earned}` : it.status === 'benar' ? 'Benar +5' : 'Salah'}
 				</span>
 			</div>
-			<p class="qbody">{it.body}</p>
-			<ol class="opts">
+			<div class="qbody"><RichText text={it.body} /></div>
+			<ol class="opts" class:pics={imageOnly(it.options.map((o) => o.text))}>
 				{#each it.options as o, i (i)}
 					<li class:key={o.score === it.best} class:wrong={it.answer === i && o.score !== it.best}>
 						<span class="letter">{LETTERS[i]}</span>
-						<span class="text">{o.text}</span>
+						<span class="text"><RichText text={o.text} compact /></span>
 						{#if it.category === 'TKP'}<span class="pts">{o.score}</span>{/if}
 						{#if it.answer === i}<span class="small you">jawabanmu</span>{/if}
 					</li>
 				{/each}
 			</ol>
 			{#if it.explanation}
-				<div class="explain"><strong>Pembahasan:</strong> {it.explanation}</div>
+				<div class="explain"><strong>Pembahasan:</strong> <RichText text={it.explanation} /></div>
 			{/if}
 			<div class="row between actions">
 				<button class="btn secondary" onclick={() => go(pos - 1)} disabled={pos === 0}>← Sebelumnya</button>
@@ -295,6 +297,8 @@
 	.opts li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
 	.opts li.key { border-color: var(--success); background: var(--success-soft); }
 	.opts li.wrong { border-color: var(--danger); background: var(--danger-soft); }
+	.opts.pics { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+	.opts.pics li { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 	.letter { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; background: var(--surface-2); }
 	.text { flex: 1; }
 	.pts { font-weight: 700; font-size: 0.85rem; padding: 0 8px; border-radius: 6px; background: var(--surface-2); }

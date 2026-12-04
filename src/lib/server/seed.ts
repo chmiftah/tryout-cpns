@@ -7,6 +7,7 @@ import { MATERIALS_V4, QUESTIONS_V4, type SeedQuestion } from './seed-materi-v4'
 import { MATERIALS_V5, QUESTIONS_V5 } from './seed-materi-v5';
 import { MATERIALS_V6, QUESTIONS_V6 } from './seed-materi-v6';
 import { MATERIALS_V7, QUESTIONS_V7, REPLACE_V7 } from './seed-materi-v7';
+import { ARTICLE_DRAFTS } from './seed-artikel';
 
 type Seed = {
 	category: 'TWK' | 'TIU' | 'TKP';
@@ -476,6 +477,18 @@ export async function seed() {
 			await db.prepare('UPDATE questions SET body = ?, options = ?, explanation = ? WHERE body = ?').run(q.body, JSON.stringify(q.options), q.explanation, oldBody);
 		}
 		await seedContent(7, MATERIALS_V7, QUESTIONS_V7);
+	}
+	if (sv < 8) {
+		// Draf artikel panduan (belum terbit; admin memeriksa dulu sebelum menerbitkan).
+		const now = Date.now();
+		await tx(async () => {
+			for (const a of ARTICLE_DRAFTS) {
+				await db
+					.prepare('INSERT INTO articles (slug, title, summary, content, published, created_at, updated_at) VALUES (?, ?, ?, ?, 0, ?, ?) ON CONFLICT (slug) DO NOTHING')
+					.run(a.slug, a.title, a.summary, a.content, now, now);
+			}
+			await db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', '8')").run();
+		});
 	}
 }
 

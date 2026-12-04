@@ -1,13 +1,20 @@
 /**
  * Renderer markdown minimal dengan escaping HTML.
- * Mendukung: heading (#), daftar (- / 1.), tebal, miring, kode, paragraf,
+ * Mendukung: heading (#), daftar (- / 1.), tebal, miring, kode, tautan [teks](url), paragraf,
  * tabel (| a | b | dengan baris pemisah |---|) dan kotak tips (> teks).
  */
 const esc = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Tautan [teks](url): hanya http(s) atau alamat di situs ini. Tautan keluar dibuka di tab baru. */
+const link = (_: string, text: string, href: string) =>
+	href.startsWith('/')
+		? `<a href="${href}">${text}</a>`
+		: `<a href="${href}" target="_blank" rel="noopener nofollow">${text}</a>`;
+
 const inline = (s: string) =>
 	esc(s)
+		.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/(?!\/))[^\s)]+)\)/g, link)
 		.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 		.replace(/\*(.+?)\*/g, '<em>$1</em>')
 		.replace(/`(.+?)`/g, '<code>$1</code>');

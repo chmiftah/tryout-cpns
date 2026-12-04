@@ -64,3 +64,31 @@ export const JABATAN_POPULER: JabatanPopuler[] = [
 ];
 
 export const SSCASN_FORMASI_URL = 'https://sscasn.bkn.go.id/daftar-formasi/';
+
+// ---------- Tampilan data formasi ----------
+const KECIL = new Set(['dan', 'di', 'ke', 'dari', 'untuk', 'pada', 'yang', 'atau', 'dengan', 'serta', 'bagi', 'of', 'and']);
+const SINGKATAN = new Set([
+	'BKN', 'BPS', 'BPK', 'BPKP', 'KPK', 'KPU', 'DPR', 'DPRD', 'DPD', 'MPR', 'MA', 'MK', 'KY', 'TNI', 'POLRI', 'ASN', 'PNS', 'PPPK', 'CPNS', 'CASN',
+	'RI', 'RS', 'RSUD', 'RSUP', 'UPT', 'UPTD', 'BLUD', 'SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTS', 'MA', 'MAN', 'IT', 'TI', 'IAIN', 'UIN', 'STR', 'BMKG', 'BNN', 'BNPB', 'BPOM', 'LIPI', 'BRIN', 'IPK', 'K3', 'PAUD'
+]);
+const ROMAWI_RE = /^(I{1,3}|IV|VI{0,3}|IX|X)$/; // angka Romawi I–X (mis. Analis II)
+
+/** Ubah teks HURUF BESAR SEMUA (seperti data BKN) menjadi huruf kapital di awal kata. Teks campuran dibiarkan. */
+export function rapikan(s: string): string {
+	if (!s || s !== s.toUpperCase() || !/[A-Z]{3}/.test(s)) return s;
+	let first = true;
+	return s.replace(/[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*/g, (w) => {
+		const up = w.toUpperCase();
+		const lower = w.toLowerCase();
+		const out =
+			!first && KECIL.has(lower) ? lower
+			: SINGKATAN.has(up) || ROMAWI_RE.test(up) || /\d/.test(w) || /^[A-Z]{1,2}-[A-Z0-9]+$/.test(up) ? up
+			: lower.charAt(0).toUpperCase() + lower.slice(1).replace(/-([a-z])/g, (_, c) => '-' + c.toUpperCase());
+		first = false;
+		return out;
+	});
+}
+
+/** "CASN Nasional 2026" + 2026 → tidak ditulis dua kali. */
+export const namaSeleksi = (seleksi: string, tahun: number) =>
+	!seleksi ? `CPNS ${tahun}` : seleksi.includes(String(tahun)) ? seleksi : `${seleksi} ${tahun}`;

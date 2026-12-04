@@ -1,4 +1,6 @@
 <script lang="ts">
+	import RichText from '#lib/components/RichText.svelte';
+	import { imageOnly } from '#lib/rich.ts';
 	import { onMount } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { fmtDuration } from '#lib/format.ts';
@@ -271,13 +273,13 @@
 			</div>
 
 			<strong class="qno">Soal {current + 1} <span class="muted">dari {items.length}</span></strong>
-			<p class="qbody">{item.body}</p>
+			<div class="qbody"><RichText text={item.body} /></div>
 
-			<div class="options" role="radiogroup" aria-label="Pilihan jawaban">
+			<div class="options" class:pics={imageOnly(item.options)} role="radiogroup" aria-label="Pilihan jawaban">
 				{#each item.options as opt, i (i)}
 					<button class="opt" class:selected={item.answer === i} role="radio" aria-checked={item.answer === i} onclick={() => choose(i)}>
 						<span class="letter">{LETTERS[i]}</span>
-						<span>{opt}</span>
+						<span class="otext"><RichText text={opt} compact /></span>
 					</button>
 				{/each}
 			</div>
@@ -416,6 +418,9 @@
 	.qno { display: block; font-size: calc(1rem * var(--fs)); margin-bottom: 6px; }
 	.qbody { font-size: calc(1.08rem * var(--fs)); line-height: 1.6; white-space: pre-line; margin: 0 0 18px; }
 	.options { display: grid; gap: 10px; }
+	/* Pilihan berupa gambar saja (soal figural): berjajar, huruf di atas gambar. */
+	.options.pics { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+	.options.pics .opt { flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; }
 	.opt {
 		display: flex; gap: 12px; align-items: flex-start; text-align: left;
 		font: inherit; font-size: calc(1rem * var(--fs)); line-height: 1.5; color: inherit; cursor: pointer;

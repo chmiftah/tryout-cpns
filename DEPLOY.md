@@ -129,9 +129,12 @@ PORT=3000
 HOST=127.0.0.1
 ADDRESS_HEADER=X-Forwarded-For
 XFF_DEPTH=1
+BODY_SIZE_LIMIT=10M
 BACKUP_DIR=/var/lib/tryout-cpns/backups
 BACKUP_KEEP=14
 ```
+
+`BODY_SIZE_LIMIT` menaikkan batas ukuran unggahan dari bawaan 512 KB, supaya file Excel soal bergambar bisa diimpor. Di Vercel batasnya sekitar 4,5 MB dan tidak perlu diatur.
 
 ```bash
 chown root:tryout /opt/tryout-cpns/.env && chmod 640 /opt/tryout-cpns/.env
@@ -184,6 +187,21 @@ Backup dibuat setiap hari pukul 02.30 dan 14.30 WIB.
 Setelah domain mengarah ke VPS dan semuanya normal, hapus atau nonaktifkan project di Vercel.
 
 ---
+
+## Data formasi dari file JSON
+
+Data formasi bisa diimpor dari file JSON yang Anda **simpan sendiri dari browser** (buka alamat data formasi di browser, lalu Ctrl+S). Skrip ini hanya membaca file di laptop dan tidak mengakses situs BKN. Ambil seperlunya dan tidak berulang-ulang, lalu cantumkan sumbernya. Data resmi dan terbaru tetap di SSCASN.
+
+1. Simpan file di folder `data/` proyek (folder ini tidak ikut ke GitHub), misalnya `data/formasi-nasional.json`. File `.json.gz` juga bisa.
+2. Coba dulu dengan `--uji` (tidak menyimpan apa pun, hanya ringkasan):
+
+```bash
+npm run formasi:impor -- data/formasi-nasional.json --seleksi "CASN Nasional 2026" --pendidikan "teknik informatika" --jenjang S-1 --uji
+```
+
+3. Jika ringkasannya sudah sesuai, jalankan ulang tanpa `--uji`.
+
+Opsi lain: `--pendidikan "teknik informatika,ilmu komputer"` (beberapa jurusan, dipisah koma), `--jenjang D-3` (juga cocok dengan D-III), `--tanggal 2026-12-03` (tanggal data diunduh), dan `--tambah` (menambah tanpa menghapus data lama seleksi yang sama). Tanpa `--tambah`, data lama untuk seleksi dengan nama yang sama diganti.
 
 ## Backup dan pemulihan
 

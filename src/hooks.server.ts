@@ -10,7 +10,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Request file (favicon.ico, robots.txt, dll.) jangan diarahkan ke login.
 	const isFile = /\.[a-z0-9]+$/i.test(path);
-	if (!event.locals.user && !PUBLIC.includes(path) && !isFile) {
+	// Gambar soal boleh diakses tanpa login agar bisa di-cache browser dan CDN.
+	const isImage = path.startsWith('/gambar/');
+	// Materi terbuka untuk umum (dan mesin pencari).
+	const isPublicMateri = /^\/(materi|soal|panduan|formasi)(\/|$)/.test(path);
+	if (!event.locals.user && !PUBLIC.includes(path) && !isFile && !isImage && !isPublicMateri) {
 		redirect(303, `/login?next=${encodeURIComponent(path)}`);
 	}
 	// Setelah kata sandi direset admin, user wajib membuat kata sandi baru dulu.

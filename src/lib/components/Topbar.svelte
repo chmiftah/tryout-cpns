@@ -13,7 +13,7 @@
 	const LABELS: Record<string, string> = {
 		dashboard: 'Beranda', tryout: 'Latihan Ujian', belajar: 'Belajar', riwayat: 'Riwayat Nilai', ranking: 'Peringkat',
 		profil: 'Profil', hasil: 'Hasil', admin: 'Admin', soal: 'Bank soal', materi: 'Materi',
-		paket: 'Paket tryout', users: 'Pengguna', analisis: 'Analisis soal', laporan: 'Laporan', massal: 'Buat akun massal', langganan: 'Premium', akbar: 'Tryout Akbar', 'soal-salah': 'Soal Salah', flashcard: 'Flashcard', 'hari-ini': 'Kartu hari ini', kode: 'Kode Premium', import: 'Import CSV', baru: 'Tambah baru', formasi: 'Formasi'
+		paket: 'Paket tryout', users: 'Pengguna', analisis: 'Analisis soal', laporan: 'Laporan', massal: 'Buat akun massal', langganan: 'Premium', akbar: 'Tryout Akbar', 'soal-salah': 'Soal Salah', flashcard: 'Flashcard', 'hari-ini': 'Kartu hari ini', kode: 'Kode Premium', import: 'Import soal', figural: 'Soal figural', baru: 'Tambah baru', formasi: 'Formasi', artikel: 'Panduan', panduan: 'Panduan'
 	};
 	/** Judul untuk segmen dinamis, diambil dari data halaman bila ada. */
 	function dynamicLabel(parent: string, seg: string): string {
@@ -26,6 +26,8 @@
 		if (parent === 'users') return d.member?.name ?? `#${seg}`;
 		if (parent === 'flashcard') return seg === 'hari-ini' ? 'Kartu hari ini' : (d.deck?.title ?? `Dek #${seg}`);
 		if (parent === 'formasi') return d.formasi?.jabatan ?? `#${seg}`;
+		if (parent === 'panduan') return d.article?.title ?? seg;
+		if (parent === 'artikel') return seg === 'baru' ? 'Tulis artikel' : (d.article?.title ?? `#${seg}`);
 		if (parent === 'akbar') return seg === 'baru' ? 'Tambah baru' : (d.ev?.title ?? `#${seg}`);
 		return /^\d+$/.test(seg) ? `Edit #${seg}` : seg;
 	}

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { fmtDay, fmtRp } from '#lib/format.ts';
-	import { JABATAN_POPULER, SSCASN_FORMASI_URL } from '#lib/formasi-populer.ts';
+	import { JABATAN_POPULER, SSCASN_FORMASI_URL, rapikan as R } from '#lib/formasi-populer.ts';
 	import Officer from '#lib/components/landing/Officer.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { ROLES, PESERTA } from '#lib/components/landing/roles.ts';
 	import type { PageProps } from './$types';
 
@@ -25,7 +26,13 @@
 		a && b ? `${fmtRp(a)} – ${fmtRp(b)}` : a ? `mulai ${fmtRp(a)}` : b ? `hingga ${fmtRp(b)}` : null;
 </script>
 
-<svelte:head><title>Formasi · TryoutCPNS</title></svelte:head>
+<Seo
+	title={`Formasi CPNS${data.facets.tahun[0] ? ` ${data.facets.tahun[0]}` : ''}: Cari Jabatan, Instansi, dan Syarat Pendidikan | TryoutCPNS`}
+	description="Cari formasi CPNS berdasarkan jabatan, instansi, lokasi, dan jurusan pendidikan. Lihat kebutuhan, perkiraan gaji, dan syaratnya, lalu siapkan SKD-mu."
+	url={`${data.origin}/formasi`}
+	noindex={data.filtered || data.page > 1}
+	jsonLd={[{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Formasi CPNS', item: `${data.origin}/formasi` }] }]}
+/>
 
 <header class="page-hero">
 	<div>
@@ -52,7 +59,7 @@
 			<label>Instansi
 				<select name="instansi">
 					<option value="">Semua instansi</option>
-					{#each data.facets.instansi as i (i.instansi)}<option value={i.instansi} selected={i.instansi === data.filter.instansi}>{i.instansi} ({i.n})</option>{/each}
+					{#each data.facets.instansi as i (i.instansi)}<option value={i.instansi} selected={i.instansi === data.filter.instansi}>{R(i.instansi)} ({i.n})</option>{/each}
 				</select>
 			</label>
 			<label>Lokasi <input name="lokasi" value={data.filter.lokasi} placeholder="mis. Bandung" /></label>
@@ -86,11 +93,11 @@
 			{@const g = gaji(f.gaji_min, f.gaji_max)}
 			<a class="item hover-lift" href="/formasi/{f.id}">
 				<div class="item-main">
-					<strong class="jab">{f.jabatan}</strong>
-					<span class="ins">{f.instansi}</span>
+					<strong class="jab">{R(f.jabatan)}</strong>
+					<span class="ins">{R(f.instansi)}</span>
 					<div class="meta">
-						{#if f.lokasi}<span>{f.lokasi}</span>{/if}
-						{#if f.pendidikan}<span>{f.pendidikan}</span>{/if}
+						{#if f.lokasi}<span>{R(f.lokasi)}</span>{/if}
+						{#if f.pendidikan}<span>{R(f.pendidikan)}</span>{/if}
 					</div>
 				</div>
 				<div class="item-side">

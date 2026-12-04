@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { plainPreview } from '#lib/rich.ts';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -82,7 +83,7 @@
 						<li>
 							<span class="no">{numberOf.get(it.id)}</span>
 							<div class="txt">
-								<span>{short(it.body)}</span>
+								<span>{short(plainPreview(it.body))}</span>
 								<span class="meta">#{it.id}{it.topic ? ` · ${it.topic}` : ''}{#if it.exclusive} · <b>khusus paket</b>{/if}</span>
 							</div>
 							<div class="ctl">
@@ -139,7 +140,7 @@
 						<label>
 							<input type="checkbox" checked={selected.has(b.id)} onchange={() => (selected.has(b.id) ? selected.delete(b.id) : selected.add(b.id))} />
 							<span class="txt">
-								<span>{short(b.body, 160)}</span>
+								<span>{short(plainPreview(b.body), 160)}</span>
 								<span class="meta"><span class="badge {b.category}">{b.category}</span> #{b.id}{b.topic ? ` · ${b.topic}` : ''}{#if b.exclusive} · khusus paket lain{/if}</span>
 							</span>
 						</label>
